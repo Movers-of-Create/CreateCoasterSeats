@@ -62,6 +62,21 @@ For a development client, run:
 .\gradlew.bat runClient
 ```
 
+## Publishing releases
+
+A push to `release` publishes the built JAR and changelog to Modrinth.
+To also publish to CurseForge, open **Settings → Environments → MODRINTH_TOKEN**
+in GitHub and add both settings before pushing.
+
+| Environment setting | Value |
+| --- | --- |
+| Variable `CURSEFORGE_ID` | Numeric project ID from the CurseForge project page |
+| Secret `CURSEFORGE_TOKEN` | [CurseForge API token](https://authors.curseforge.com/account/api-tokens) with upload access |
+
+Keep the existing `MODRINTH_ID` and `MODRINTH_TOKEN`. Leave both CurseForge
+settings unset for Modrinth-only releases. A partial configuration stops the
+workflow before the build. Maintain both platforms' dependency IDs in `dependencies.json`.
+
 ## License
 
 Create Coaster Seats is licensed under the [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.en.html).

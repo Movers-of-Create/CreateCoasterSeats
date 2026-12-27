@@ -8,9 +8,11 @@ import com.simibubi.create.content.redstone.link.LinkBehaviour;
 import com.simibubi.create.foundation.utility.BlockHelper;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,8 +22,10 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -36,6 +40,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -153,13 +158,28 @@ public class SecurableSeatBlock extends SeatBlock implements EntityBlock, ISecur
         return InteractionResult.SUCCESS;
     }
 
+    private static ItemStack getSeatItem(BlockState state) {
+        DyeColor color = state.getValue(COLOR);
+        return state.getValue(SEAT_TYPE) == SeatType.WOOL
+                ? new ItemStack(ModItems.WOOL_SEATS.get(color).get())
+                : new ItemStack(ModItems.COLORED_BLOCKS.get(color).get());
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+        ItemStack stack = getSeatItem(state);
+
+        if (level.isClientSide() && player.isCreative() && Screen.hasControlDown()
+                && state.getValue(SEAT_STYLE) != SeatStyle.BASE) {
+            stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(SEAT_STYLE, state.getValue(SEAT_STYLE)));
+        }
+        return stack;
+    }
+
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         List<ItemStack> drops = new ArrayList<>();
-        DyeColor color = state.getValue(COLOR);
-        drops.add(state.getValue(SEAT_TYPE) == SeatType.WOOL
-                ? new ItemStack(ModItems.WOOL_SEATS.get(color).get())
-                : new ItemStack(ModItems.COLORED_BLOCKS.get(color).get()));
+        drops.add(getSeatItem(state));
 
         if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof SecurableSeatBlockEntity blockEntity) {
             ItemStack restrictor = blockEntity.getRestrictorItem();
