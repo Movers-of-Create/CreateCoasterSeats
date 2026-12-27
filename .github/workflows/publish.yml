@@ -1,19 +1,37 @@
-name: Build and Publish
+name: Publish release to Modrinth and CurseForge
 
 on:
   push:
     branches:
-      - master
+      - release
+
+concurrency:
+  group: modrinth-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
   publish:
+    if: github.ref == 'refs/heads/release'
     environment: "MODRINTH_TOKEN"
     runs-on: ubuntu-latest
 
     steps:
+      - name: Validate optional CurseForge configuration
+        shell: bash
+        env:
+          PROJECT_ID: ${{ vars.CURSEFORGE_ID }}
+          HAS_TOKEN: ${{ secrets.CURSEFORGE_TOKEN != '' }}
+        run: |
+          if [[ -z "$PROJECT_ID" && "$HAS_TOKEN" == false ]]; then
+            echo "CurseForge is disabled. Publishing to Modrinth only."
+          elif [[ ! "$PROJECT_ID" =~ ^[1-9][0-9]*$ || "$HAS_TOKEN" != true ]]; then
+            echo "::error::Set both a numeric CURSEFORGE_ID and the CURSEFORGE_TOKEN secret."
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -80,17 +98,19 @@ jobs:
 
             jq -r '
               .dependencies[]
-              | "\(.name)(\(.type)){modrinth:\(.modrinth)}"
+              | "\(.name)(\(.type)){modrinth:\(.modrinth)}{curseforge:\(.curseforge)}"
             ' dependencies.json
 
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Publish to Modrinth
+      - name: Publish release
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: ${{ vars.MODRINTH_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: ${{ vars.CURSEFORGE_ID }}
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
 
           files: |
             build/libs/!(*-@(sources|javadoc|dev)).jar

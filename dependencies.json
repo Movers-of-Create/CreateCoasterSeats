@@ -4,12 +4,21 @@
       "name": "create",
       "type": "required",
       "modrinth": "LNytGWDc",
+      "curseforge": "328085",
       "version": "6.0.10"
     },
     {
       "name": "create-coasters-simulated",
       "type": "optional",
       "modrinth": "W1ZUfWdr",
+      "curseforge": "1601871",
+      "version": "*"
+    },
+    {
+      "name": "create-enchantment-industries",
+      "type": "optional",
+      "modrinth": "JWGBpFUP",
+      "curseforge": "688768",
       "version": "*"
     }
   ]
