@@ -33,7 +33,7 @@ public final class ModItems {
     public static final DeferredItem<Item> MOLTEN_PLASTIC_BUCKET = ITEMS.register(
             "molten_plastic_bucket",
             () -> new BucketItem(
-                    ModFluids.MOLTEN_PLASTIC.get(),
+                    ModFluids.MOLTEN_PLASTIC.get().getSource(),
                     new Item.Properties()
                             .stacksTo(1)
                             .craftRemainder(Items.BUCKET)

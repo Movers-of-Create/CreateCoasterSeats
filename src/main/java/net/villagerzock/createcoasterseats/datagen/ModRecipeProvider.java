@@ -2,6 +2,7 @@ package net.villagerzock.createcoasterseats.datagen;
 
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.fluids.transfer.FillingRecipe;
 import com.simibubi.create.content.kinetics.millstone.MillingRecipe;
 import com.simibubi.create.content.kinetics.mixer.MixingRecipe;
 import com.simibubi.create.content.kinetics.mixer.CompactingRecipe;
@@ -90,6 +91,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 .output(ModFluids.MOLTEN_PLASTIC.get(), 500)
                 .requiresHeat(HeatCondition.SUPERHEATED)
                 .duration(100)
+                .build(output);
+
+        new StandardProcessingRecipe.Builder<>(FillingRecipe::new, recipeId("molten_plastic_bucket"))
+                .require(Items.BUCKET)
+                .require(SizedFluidIngredient.of(ModFluids.MOLTEN_PLASTIC.get().getSource(), 1000))
+                .output(ModItems.MOLTEN_PLASTIC_BUCKET.get())
                 .build(output);
 
         // Fluid pressing is a basin compacting recipe, rather than item pressing.
